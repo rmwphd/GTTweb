@@ -52,3 +52,10 @@ See `js/sim.js`. Tested by `tests/run.js` against fixtures `t1.gtt` and `t2.gtt`
 ## Full feature list (from GTT.exe's forms)
 
 File: load, save, print, browse, settings. Create: threaded-in (3 to 8 holes), double-face (simple, multiple colours, 6-hole), 3/1 broken twill, font, lettered band, brocade, twist-patterned. Edit: palettes, join patterns (side by side, end to end), convert double-face or twill to brocade, pattern details, pattern size, card list, selvedges, clear, undo, area selection, copy and cut. View: threading diagram, notes, display flags, rotate, display ratios, grid colour, reverse side, card list, clipboard, display profiles. Design: save, print and copy image, import monochrome bitmap, shift, invert, mirror, realign, import and remove ground weave, zoom.
+
+## Twisted Threads files (.twt)
+
+- JSON text. Threading is listed by hole then tablet, holes A to D, with -1 for an empty hole. Orientation "/" is S and "\\" is Z. A forward turn shows hole D first, the same as GTT.
+- Individual patterns give a direction and 0 to 3 turns per tablet per row (0 is idle). All-together patterns give one direction per row.
+- Double-faced and 3/1 broken twill patterns store only charts; the turning is worked out with Twisted Threads' rules (`js/twt.js`), which hold the direction across a colour change instead of following GTT's block rules. Twill files can start at a later row (`weavingStartRow`); GTT Web drops the earlier rows and turns the threading on to match.
+- Empty holes, the weft colour and border tablets have no GTT equivalent. Empty holes get a spare light grey palette slot, the weft colour goes in the notes and border tablets become ordinary cards at the edges.

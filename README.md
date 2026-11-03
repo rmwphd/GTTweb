@@ -12,6 +12,7 @@ Clone this repo and open index.html on your device, or use GTT Web here: https:/
 ## What works now
 
 - **Opens every GTT file type**: threaded-in, double-face (2 and 4 colour), 3/1 broken twill, brocade, twist-patterned, lettered bands and fonts. Files from GTT 1.05 through 1.17 are supported, including the older layouts (`Threaded`, `Reversals`, missing palettes).
+- **Opens Twisted Threads patterns** (`.twt` files downloaded from [twistedthreads.org](https://twistedthreads.org)): individual, all together, double faced and 3/1 broken twill patterns, including border tablets. They open as threaded-in patterns with Twisted Threads' own turning, so the band matches what the designer saw there, and can be saved as `.gtt`. Freehand drawings have no tablet turning and cannot be opened.
 - **Woven preview for every pattern type**, matching GTT's "real image": thread shapes, turning reversals, double turns, twists and idling cards.
 - **Turning sequences worked out from block designs**, the way GTT does it: double-face (2 and 4 colour), 3/1 broken twill (with long floats, either colour-change method, S or Z background), twist-patterned (by direction change or by twists), brocade (with or without a ground weave), lettered bands and fonts, plus selvedge cards.
 - **Turning boxes in Linda Hendrickson's style** beside the band: each pick reads from card 1, counting neighbouring cards that turn together, white for forwards and gray for backwards. For 3/1 broken twill the boxes can instead count the cards that turn against the plain twill rhythm, so blank areas read as a single box and only the figure is counted.
@@ -71,6 +72,8 @@ Two differences from GTT 1.17 are intentional: First, on the back of the band GT
 ## Credits
 
 Guntram's Tabletweaving Thingy was written by Eckhard Gartz. The file format notes and manual are on [his site](https://www.guntram.co.za/tabletweaving/gtt.htm). GTT Web is an independent re-implementation and contains none of GTT's code.
+
+The Twisted Threads importer follows the double-faced and 3/1 broken twill turning rules in Twisted Threads' source code by Shelagh Lewins ([twisted-threads-2](https://github.com/Shelagh-Lewins/twisted-threads-2), MIT licence).
 
 ## License
 

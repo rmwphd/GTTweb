@@ -118,7 +118,8 @@
 
   function openText(text, fileName) {
     try {
-      addDoc(GTT.io.parse(text, fileName));
+      var isTwt = GTT.twt && GTT.twt.looksLikeTwt(text);
+      addDoc(isTwt ? GTT.twt.parse(text, fileName) : GTT.io.parse(text, fileName));
       return true;
     } catch (e) {
       toast('Could not open ' + (fileName || 'the file') + '. ' + e.message, true);
@@ -129,7 +130,12 @@
   function openFiles(fileList) {
     Array.prototype.forEach.call(fileList, function (f) {
       f.arrayBuffer().then(function (buf) {
-        openText(GTT.io.decodeBytes(buf), f.name);
+        // Twisted Threads files are UTF-8 JSON; GTT files say their encoding.
+        var bytes = new Uint8Array(buf), i = 0;
+        if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) i = 3;
+        while (i < bytes.length && bytes[i] <= 32) i++;
+        var text = bytes[i] === 0x7B ? new TextDecoder('utf-8').decode(bytes) : GTT.io.decodeBytes(buf);
+        openText(text, f.name);
       }).catch(function (e) { toast('Could not read ' + f.name + '. ' + e.message, true); });
     });
   }

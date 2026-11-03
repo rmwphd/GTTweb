@@ -12,6 +12,7 @@ GTT._DOMParser = DOMParser;
 GTT._XMLSerializer = XMLSerializer;
 require('../js/colour.js');
 require('../js/gttio.js');
+require('../js/twt.js');
 require('../js/sim.js');
 require('../js/gen.js');
 require('../js/edit.js');
@@ -235,6 +236,38 @@ fs.readdirSync(path.join(__dirname, 'fixtures')).filter(f => f.endsWith('.gtt'))
   eq(fmt(0), '13', 'twill rhythm: blank pick is one box (selvedge included)');
   eq(fmt(9), '4 R6 3', 'twill rhythm: solid block turns against the rhythm');
   eq(s.summary[0].runs.length > 1, true, 'twill: plain direction boxes still available');
+}
+
+// --- Twisted Threads (.twt) import ---
+{
+  const twt = (f) => GTT.twt.parse(fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8'), f);
+  const dirs = (p) => p.cards.map((c, i) => p.picks.map(a => a[i].dir + (a[i].dist > 1 ? a[i].dist : '')).join(''));
+  const holes = (p) => p.cards.map(c => c.holes.join('.') + c.threading);
+
+  const ind = twt('twt_individual.twt');
+  eq([ind.kind, ind.name, ind.cards.length, ind.picks.length], ['threaded', 'TWT test individual', 4, 4], 'twt individual: size, border tablet first');
+  eq(dirs(ind), ['FFFF', 'FIBB', 'BBFF', 'FF2FB3'], 'twt individual: directions, idle and multiple turns');
+  eq(holes(ind), ['11.11.13.13Z', '0.0.3.3S', '1.1.4.4Z', '2.15.5.5S'], 'twt individual: threading, "/" is S, empty hole gets a spare colour');
+  eq(ind.palette[15], '#ececec', 'twt individual: empty hole colour');
+  eq(ind.warnings.length, 1, 'twt individual: warns about the empty hole');
+  eq(/Weft colour: palette colour 12/.test(ind.notes) && /GTT Web test file/.test(ind.notes), true, 'twt individual: description and weft colour kept in notes');
+  eq(dirs(GTT.io.parse(GTT.io.write(ind), 'x.gtt')), dirs(ind), 'twt individual: saves as .gtt and reads back');
+
+  eq(dirs(twt('twt_alltogether.twt')), ['FFBB', 'FFBB'], 'twt all together');
+
+  const df = twt('twt_doubleface.twt');
+  eq(dirs(df), ['FFFFBBBB', 'BBFFFFBB'], 'twt double faced: Twisted Threads turning rules');
+  const dfs = GTT.sim.simulate(df);
+  eq(dfs.rows.filter((r, k) => k % 2 === 0).map(r => r.map(c => c.colour === '#000000' ? 'X' : '.').join('')), ['.X', 'XX', 'X.', '..'], 'twt double faced: woven colours follow the chart');
+
+  const tw = twt('twt_twill.twt');
+  eq([tw.picks.length, dirs(tw)], [8, ['BBFFBFBB', 'BBBFFFFB', 'FFFFBBBB', 'FBBFFBBF']], 'twt broken twill: start row, colour and direction changes');
+  eq(holes(tw)[0], '13.13.11.11S', 'twt broken twill: threading turned to the start row');
+
+  let msg = '';
+  try { twt('twt_freehand.twt'); } catch (e) { msg = e.message; }
+  eq(/freehand/.test(msg), true, 'twt freehand: refused with a clear message');
+  eq([GTT.twt.looksLikeTwt(fs.readFileSync(path.join(__dirname, 'fixtures', 'twt_twill.twt'), 'utf8')), GTT.twt.looksLikeTwt('<TWData>')], [true, false], 'twt detection');
 }
 
 console.log(`${passes} passed, ${failures} failed`);
