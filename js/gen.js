@@ -271,24 +271,25 @@
     return doubleface(q, rows, fontCards(font));
   }
 
-  // Selvedge cards (GTT's selvedge generator) sit outside the design and
-  // turn forwards on every pick.
+  // Selvedge cards sit outside the design and turn the same way on every
+  // pick: forwards, as in GTT, unless the card is set to turn backwards.
   function addSelvedges(out, sel) {
     var left = (sel && sel.left) || [], right = (sel && sel.right) || [];
     if (!left.length && !right.length) return out;
     var nl = left.length, nd = out.cards.length;
-    out.cards = left.concat(out.cards, right).map(function (c, i) { return Object.assign({}, c, { number: i + 1 }); });
+    function dirOf(c) { return c.turn === 'B' ? 'B' : 'F'; }
+    function plain(c) { return { holes: c.holes, threading: c.threading }; }
+    out.cards = left.map(plain).concat(out.cards, right.map(plain)).map(function (c, i) { return Object.assign({}, c, { number: i + 1 }); });
     out.picks = out.picks.map(function (acts) {
       var moved = acts.map(function (a) { return Object.assign({}, a, { id: String(parseInt(a.id, 10) + nl) }); });
       var l = [], r = [];
-      for (var i = 0; i < nl; i++) l.push(turn(i + 1, 'F'));
-      for (var j = 0; j < right.length; j++) r.push(turn(nl + nd + j + 1, 'F'));
+      for (var i = 0; i < nl; i++) l.push(turn(i + 1, dirOf(left[i])));
+      for (var j = 0; j < right.length; j++) r.push(turn(nl + nd + j + 1, dirOf(right[j])));
       return l.concat(moved, r);
     });
     if (out.rhythm) {
-      var always = out.picks.map(function () { return 'F'; });
-      var pad = function (k) { var a = []; for (var i = 0; i < k; i++) a.push(always.slice()); return a; };
-      out.rhythm = pad(nl).concat(out.rhythm, pad(right.length));
+      var steady = function (c) { return out.picks.map(function () { return dirOf(c); }); };
+      out.rhythm = left.map(steady).concat(out.rhythm, right.map(steady));
     }
     return out;
   }

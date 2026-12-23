@@ -259,14 +259,46 @@
     if (p.kind === 'brocade') h += section('Wefts and ground weave', brocadeSection(doc));
     if (p.kind === 'doubleface' || p.kind === 'twill') {
       var sv = p.selvedges || { left: [], right: [] };
-      h += section('Selvedges', '<p class="muted">Selvedge cards sit outside the design and turn forwards on every pick. They use the first colour.</p>' +
-        '<div class="row wrap"><label class="row">Left <input type="number" class="num" min="0" max="20" id="sv-l" value="' + sv.left.length + '"></label>' +
-        '<label class="row">Right <input type="number" class="num" min="0" max="20" id="sv-r" value="' + sv.right.length + '"></label>' +
-        '<select id="sv-t"><option value="S">All S</option><option value="Z">All Z</option><option value="alt">S/Z</option></select>' +
-        '<button class="btn small" data-act="selvedges">Apply</button></div>', true);
+      h += section('Selvedges', selvedgeSection(p, sv), !(sv.left.length || sv.right.length));
       h += section('Convert', '<button class="btn small" data-act="tobrocade">Make a brocade with this as the ground weave</button>', true);
     }
     return h;
+  }
+
+  function selvedgeSection(p, sv) {
+    var h = '<p class="muted">Selvedge cards sit outside the design and turn the same way on every pick. New cards use the first colour.</p>' +
+      '<div class="row wrap"><label class="row">Left <input type="number" class="num" min="0" max="20" data-change="svcount" data-side="left" value="' + sv.left.length + '"></label>' +
+      '<label class="row">Right <input type="number" class="num" min="0" max="20" data-change="svcount" data-side="right" value="' + sv.right.length + '"></label></div>';
+    if (!sv.left.length && !sv.right.length) return h;
+    h += '<p class="muted">Click a card number to give the whole card the first colour, or a hole to colour one thread; right-click uses the second colour. Click S or Z to swap the threading, F or B to swap the turning direction.</p>';
+    h += selvedgeChart(p, sv.left, 'left', 'Left', 0) + selvedgeChart(p, sv.right, 'right', 'Right', sv.left.length + p.width);
+    return h;
+  }
+
+  // Cards are numbered as they are in the woven band.
+  function selvedgeChart(p, list, side, title, offset) {
+    if (!list.length) return '';
+    var nH = 0; list.forEach(function (c) { nH = Math.max(nH, c.holes.length); });
+    function at(i) { return '" data-side="' + side + '" data-card="' + i + '"'; }
+    var h = '<div class="row wrap"><b>' + title + '</b> ' + [['S', 'All S'], ['Z', 'All Z'], ['SZ', 'S/Z'], ['ZS', 'Z/S']].map(function (x) {
+      return '<button class="btn small" data-act="svthr" data-side="' + side + '" data-arg="' + x[0] + '">' + x[1] + '</button>';
+    }).join('') + '<button class="btn small" data-act="svmirror" data-side="' + side + '" title="Replaces the other selvedge: cards in reverse order, S and Z swapped">Mirror to ' + (side === 'left' ? 'right' : 'left') + '</button></div>';
+    h += '<div class="chart-scroll"><table class="thread-chart ed-cards"><tr><th></th>';
+    list.forEach(function (_, i) { h += '<th class="pick" data-act="svcard' + at(i) + ' data-rclick title="Colour the whole card">' + (offset + i + 1) + '</th>'; });
+    h += '</tr>';
+    for (var r = 0; r < nH; r++) {
+      h += '<tr><th>' + letter(r) + '</th>';
+      list.forEach(function (c, i) {
+        if (r < c.holes.length) h += '<td class="hole" style="background:' + p.palette[c.holes[r]] + '" data-act="svhole' + at(i) + ' data-hole="' + r + '" data-rclick title="Card ' + (offset + i + 1) + ', hole ' + letter(r) + '"></td>';
+        else h += '<td class="thr"></td>';
+      });
+      h += '</tr>';
+    }
+    h += '<tr><th></th>';
+    list.forEach(function (c, i) { h += '<td class="thr pick" data-act="svtogthr' + at(i) + ' title="Swap S and Z">' + c.threading + '</td>'; });
+    h += '</tr><tr class="next"><th>Turn</th>';
+    list.forEach(function (c, i) { var d = c.turn === 'B' ? 'B' : 'F'; h += '<td class="thr pick dir-' + d + '" data-act="svturn' + at(i) + ' title="Swap forwards and backwards">' + d + '</td>'; });
+    return h + '</tr></table></div>';
   }
 
   function brocadeSection(doc) {
@@ -445,9 +477,12 @@
         var pat = q.cards[0].holes[0], bg = q.cards[0].holes[2];
         E().replaceColour(q, arg === 'P' ? pat : bg, colours.primary);
       }); break;
-      case 'selvedges':
-        var l = +document.getElementById('sv-l').value || 0, r = +document.getElementById('sv-r').value || 0, th = document.getElementById('sv-t').value;
-        commit(doc, function (q) { E().setSelvedges(q, 'left', l, colours.primary, th); E().setSelvedges(q, 'right', r, colours.primary, th); }); break;
+      case 'svcard': commit(doc, function (q) { E().setSelvedgeColour(q, b.dataset.side, +b.dataset.card, null, secondary ? colours.secondary : colours.primary); }); break;
+      case 'svhole': commit(doc, function (q) { E().setSelvedgeColour(q, b.dataset.side, +b.dataset.card, +b.dataset.hole, secondary ? colours.secondary : colours.primary); }); break;
+      case 'svtogthr': commit(doc, function (q) { E().setSelvedgeThreading(q, b.dataset.side, [+b.dataset.card], 'toggle'); }); break;
+      case 'svthr': commit(doc, function (q) { E().setSelvedgeThreading(q, b.dataset.side, null, arg); }); break;
+      case 'svturn': commit(doc, function (q) { E().toggleSelvedgeTurn(q, b.dataset.side, +b.dataset.card); }); break;
+      case 'svmirror': commit(doc, function (q) { E().mirrorSelvedge(q, b.dataset.side); }); break;
       case 'tobrocade': app().openPattern(E().toBrocade(p), 'edit'); break;
       case 'setground':
         var src = findDoc(+document.getElementById('gw-src').value);
@@ -497,6 +532,7 @@
       case 'notes': ch(function (q) { if (q.kind === 'font') q.font.notes = v; q.notes = v; }); break;
       case 'palcolour': ch(function (q) { E().setPaletteColour(q, colours.primary, v); }); break;
       case 'cardcount': if (n > 0) ch(function (q) { E().setCardCount(q, n); x.sel = []; }); break;
+      case 'svcount': if (n >= 0) ch(function (q) { E().setSelvedgeCount(q, el.dataset.side, n, colours.primary); }); break;
       case 'spectwist': var it = x.spec.items[el.dataset.pack] || (x.spec.items[el.dataset.pack] = { dir: 'F' }); it.twist = el.checked; break;
       case 'packname':
         var ok = true; ch(function (q) { ok = E().renamePack(q, el.dataset.pack, v.trim()); if (!ok) throw new Error('That pack name is empty or already used.'); });

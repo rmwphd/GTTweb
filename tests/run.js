@@ -238,6 +238,37 @@ fs.readdirSync(path.join(__dirname, 'fixtures')).filter(f => f.endsWith('.gtt'))
   eq(s.summary[0].runs.length > 1, true, 'twill: plain direction boxes still available');
 }
 
+// --- selvedge cards with their own colours, threading and turning ---
+{
+  const E = GTT.edit;
+  const p = E.create('doubleface', { cards: 4, length: 3 });
+  E.setCell(p, 0, 0, 'X');
+  const plain = GTT.gen.generate(p, {});
+  E.setSelvedgeCount(p, 'left', 6, 0);
+  [1, 1, 2, 2, 3, 3].forEach((c, i) => E.setSelvedgeColour(p, 'left', i, null, c));
+  E.setSelvedgeThreading(p, 'left', null, 'SZ');
+  E.toggleSelvedgeTurn(p, 'left', 0);
+  E.mirrorSelvedge(p, 'left');
+  const show = (cs) => cs.map(c => c.holes.join('') + c.threading + (c.turn || '')).join(' ');
+  eq(show(p.selvedges.left), '1111SB 1111Z 2222S 2222Z 3333S 3333Z', 'selvedge colours, threading and turning');
+  eq(show(p.selvedges.right), '3333S 3333Z 2222S 2222Z 1111S 1111ZB', 'mirrored selvedge');
+  const w = GTT.gen.generate(p, {});
+  const dirs = (q, c) => q.picks.map(a => a.find(x => x.id === String(c)).dir).join('');
+  eq([1, 2, 6, 11, 15, 16].map(c => dirs(w, c)), ['BBBBBB', 'FFFFFF', 'FFFFFF', 'FFFFFF', 'FFFFFF', 'BBBBBB'], 'selvedges turn one way throughout');
+  eq([7, 8, 9, 10].map(c => dirs(w, c)), [1, 2, 3, 4].map(c => dirs(plain, c)), 'design cards turn as before');
+  const s = GTT.sim.simulate(w);
+  eq(s.rows.every(r => r[0].colour === p.palette[1] && r[2].colour === p.palette[2] && r[5].colour === p.palette[3]), true, 'selvedge colours in the woven band');
+  const xml = GTT.io.write(p);
+  eq(show(GTT.io.parse(xml, 'x.gtt').selvedges.left), show(p.selvedges.left), 'selvedges save and reload');
+  eq((xml.match(/Turn="/g) || []).length, 2, 'turning is only written for backwards selvedge cards');
+  E.setSelvedgeCount(p, 'left', 4, 0); E.setSelvedgeCount(p, 'left', 5, 9);
+  E.setSelvedgeCount(p, 'right', 2, 0);
+  eq([show(p.selvedges.left), show(p.selvedges.right)], ['9999S 2222S 2222Z 3333S 3333Z', '3333S 3333Z'], 'selvedge count changes at the outer edge');
+  const t = E.create('twill', { cards: 4, length: 4 });
+  E.setSelvedgeCount(t, 'left', 1, 0); E.toggleSelvedgeTurn(t, 'left', 0);
+  eq(GTT.sim.simulate(GTT.gen.generate(t, {})).summary[0].rhythmRuns.length, 1, 'backwards selvedge keeps to its own rhythm in twill boxes');
+}
+
 // --- Twisted Threads (.twt) import ---
 {
   const twt = (f) => GTT.twt.parse(fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8'), f);

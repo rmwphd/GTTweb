@@ -464,11 +464,42 @@
 
   /* ---------- selvedges, join, convert ---------- */
 
-  function setSelvedges(p, side, count, colour, threading) {
+  // Change how many selvedge cards a side has. Cards are added and removed at
+  // the outer edge, so the ones already set up keep their place.
+  function setSelvedgeCount(p, side, count, colour) {
     p.selvedges = p.selvedges || { left: [], right: [] };
-    var list = [];
-    for (var i = 0; i < count; i++) list.push({ number: i + 1, holes: [colour, colour, colour, colour], threading: threading === 'alt' ? (i % 2 ? 'Z' : 'S') : threading });
-    p.selvedges[side] = list;
+    count = Math.max(0, Math.min(20, count | 0));
+    var list = p.selvedges[side].slice(), left = side === 'left';
+    while (list.length > count) { if (left) list.shift(); else list.pop(); }
+    while (list.length < count) {
+      var c = { holes: [colour, colour, colour, colour], threading: 'S' };
+      if (left) list.unshift(c); else list.push(c);
+    }
+    p.selvedges[side] = numbered(list);
+  }
+
+  function numbered(list) { list.forEach(function (c, i) { c.number = i + 1; }); return list; }
+
+  // hole: a hole index, or null for the whole card
+  function setSelvedgeColour(p, side, card, hole, colour) {
+    var c = p.selvedges[side][card]; if (!c) return;
+    if (hole === null) c.holes = c.holes.map(function () { return colour; });
+    else if (hole < c.holes.length) c.holes[hole] = colour;
+  }
+
+  function setSelvedgeThreading(p, side, cards, style) { setThreading({ cards: p.selvedges[side] }, cards, style); }
+
+  function toggleSelvedgeTurn(p, side, card) {
+    var c = p.selvedges[side][card]; if (!c) return;
+    if (c.turn === 'B') delete c.turn; else c.turn = 'B';
+  }
+
+  // Make the other side the mirror image of this one: card order reversed and
+  // S and Z swapped. Turning directions stay the same.
+  function mirrorSelvedge(p, from) {
+    var list = clone(p.selvedges[from]).reverse();
+    list.forEach(function (c) { c.threading = c.threading === 'S' ? 'Z' : 'S'; });
+    p.selvedges[from === 'left' ? 'right' : 'left'] = numbered(list);
   }
 
   function joinable(a, b, how) {
@@ -594,7 +625,8 @@
     resizeBlock: resizeBlock, getCell: getCell, setCell: setCell, shift: shift, invert: invert, mirror: mirror,
     realign: realign, clearDesign: clearDesign, clearFloats: clearFloats, importBitmap: importBitmap,
     syncBrocade: syncBrocade, setPaletteColour: setPaletteColour, swapColours: swapColours, replaceColour: replaceColour,
-    setSelvedges: setSelvedges, joinable: joinable, join: join, toBrocade: toBrocade,
+    setSelvedgeCount: setSelvedgeCount, setSelvedgeColour: setSelvedgeColour, setSelvedgeThreading: setSelvedgeThreading,
+    toggleSelvedgeTurn: toggleSelvedgeTurn, mirrorSelvedge: mirrorSelvedge, joinable: joinable, join: join, toBrocade: toBrocade,
     addLetter: addLetter, removeLetter: removeLetter, moveLetter: moveLetter, setLetterWidth: setLetterWidth,
     setFontHeight: setFontHeight, letterPattern: letterPattern, letteredToDoubleface: letteredToDoubleface
   };

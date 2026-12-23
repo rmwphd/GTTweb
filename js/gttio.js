@@ -116,12 +116,16 @@
     });
   }
 
+  // Turn="B" on a selvedge card is GTT Web's own addition: GTT always turns
+  // selvedges forwards, so it is only written for cards that turn backwards.
   function readSelvedges(el) {
-    var out = { left: [], right: [] };
-    if (!el) return out;
-    out.left = readCards(kid(kid(el, 'Left'), 'Cards'));
-    out.right = readCards(kid(kid(el, 'Right'), 'Cards'));
-    return out;
+    function side(name) {
+      var cardsEl = kid(kid(el, name), 'Cards');
+      var cards = readCards(cardsEl);
+      kids(cardsEl, 'Card').forEach(function (c, i) { if (attr(c, 'Turn') === 'B') cards[i].turn = 'B'; });
+      return cards;
+    }
+    return { left: side('Left'), right: side('Right') };
   }
 
   function readPacks(el) {
@@ -337,11 +341,11 @@
   };
   Writer.prototype.toString = function () { return this.lines.join('\r\n') + '\r\n'; };
 
-  function writeCards(w, cards, withCurrent) {
+  function writeCards(w, cards, withCurrent, withTurn) {
     if (!cards.length) { w.line('<Cards Count="0"/>'); return; }
     w.open('<Cards Count="' + cards.length + '">');
     cards.forEach(function (c, i) {
-      w.open('<Card Holes="' + c.holes.length + '" Number="' + (i + 1) + '">');
+      w.open('<Card Holes="' + c.holes.length + '" Number="' + (i + 1) + '"' + (withTurn && c.turn === 'B' ? ' Turn="B"' : '') + '>');
       w.open('<Holes Count="' + c.holes.length + '">');
       c.holes.forEach(function (h) { w.leaf('Colour', h); });
       w.close('</Holes>');
@@ -361,8 +365,8 @@
   function writeSelvedges(w, s) {
     s = s || { left: [], right: [] };
     w.open('<Selvedges>');
-    w.open('<Left>'); writeCards(w, s.left || [], false); w.close('</Left>');
-    w.open('<Right>'); writeCards(w, s.right || [], false); w.close('</Right>');
+    w.open('<Left>'); writeCards(w, s.left || [], false, true); w.close('</Left>');
+    w.open('<Right>'); writeCards(w, s.right || [], false, true); w.close('</Right>');
     w.close('</Selvedges>');
   }
 

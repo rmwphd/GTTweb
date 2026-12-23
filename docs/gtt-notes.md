@@ -33,7 +33,7 @@ See `js/sim.js`. Tested by `tests/run.js` against fixtures `t1.gtt` and `t2.gtt`
 - 3/1 broken twill: card c follows FFBB[(k - c) mod 4] for a Z background (S mirrored). Odd cards' rows start one pick earlier, hence GTT's staggered grid. At each block start the card switches direction unless that shows the wrong colour, in which case it repeats the direction (or, with "Use card twists", is twisted, except in a long-float block). A long float reverses the direction between the block's two picks. On the final pick GTT reads past the top of the design for some odd cards; GTT Web does not copy that.
 - Twist-patterned: one pick per design row. S cards turn F and Z cards B in the background; X cells reverse. With the twist option all cards turn F and twist where their cell changes. GTT 1.17 places those twists one card left and one row later (apparently a bug); GTT Web does not copy that.
 - Brocade without a ground weave: all cards turn F; weft floats are drawn as solid blocks of weft colour.
-- Selvedge cards turn forwards on every pick.
+- Selvedge cards turn forwards on every pick. GTT Web can also turn a selvedge card backwards on every pick; it saves that as `Turn="B"` on the selvedge's `<Card>`, which is not part of GTT's format (not yet tried in GTT 1.17).
 
 ## Back of the band (verified, with one deliberate difference)
 
