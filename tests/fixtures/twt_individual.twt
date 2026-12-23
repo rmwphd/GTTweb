@@ -1,0 +1,166 @@
+{
+  "source": "Twisted Threads",
+  "version": "2.1",
+  "Colour palette": [
+    "#7a1313",
+    "#c32828",
+    "#f98c03",
+    "#fbe158",
+    "#6aa84f",
+    "#1f6d1f",
+    "#172f79",
+    "#3670b4",
+    "#76bae6",
+    "#a67bc8",
+    "#9025c5",
+    "#000000",
+    "#828282",
+    "#ffffff",
+    "#523f12",
+    "#aa8e4b"
+  ],
+  "Weft colour": 11,
+  "Number of holes": 4,
+  "Name": "TWT test individual",
+  "Description": "GTT Web test file.",
+  "Tags": [
+    "test"
+  ],
+  "Pattern type": "individual",
+  "Number of tablets": 3,
+  "Number of weaving rows": 4,
+  "Threading chart": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      -1
+    ],
+    [
+      3,
+      4,
+      5
+    ],
+    [
+      3,
+      4,
+      5
+    ]
+  ],
+  "Tablet orientations": [
+    "/",
+    "\\",
+    "/"
+  ],
+  "Pattern design": {
+    "weavingInstructions": [
+      [
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "B",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        }
+      ],
+      [
+        {
+          "direction": "F",
+          "numberOfTurns": 0
+        },
+        {
+          "direction": "B",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "F",
+          "numberOfTurns": 2
+        }
+      ],
+      [
+        {
+          "direction": "B",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        }
+      ],
+      [
+        {
+          "direction": "B",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        },
+        {
+          "direction": "B",
+          "numberOfTurns": 3
+        }
+      ]
+    ]
+  },
+  "Left border": {
+    "holes": 4,
+    "numberOfTablets": 1,
+    "threading": [
+      [
+        11
+      ],
+      [
+        11
+      ],
+      [
+        13
+      ],
+      [
+        13
+      ]
+    ],
+    "orientations": [
+      "\\"
+    ],
+    "weavingInstructions": [
+      [
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        }
+      ],
+      [
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        }
+      ],
+      [
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        }
+      ],
+      [
+        {
+          "direction": "F",
+          "numberOfTurns": 1
+        }
+      ]
+    ]
+  }
+}

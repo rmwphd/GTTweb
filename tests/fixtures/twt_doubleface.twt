@@ -1,0 +1,58 @@
+{
+  "source": "Twisted Threads",
+  "version": "2.1",
+  "Colour palette": [
+    "#7a1313",
+    "#c32828",
+    "#f98c03",
+    "#fbe158",
+    "#6aa84f",
+    "#1f6d1f",
+    "#172f79",
+    "#3670b4",
+    "#76bae6",
+    "#a67bc8",
+    "#9025c5",
+    "#000000",
+    "#828282",
+    "#ffffff",
+    "#523f12",
+    "#aa8e4b"
+  ],
+  "Weft colour": 11,
+  "Number of holes": 4,
+  "Name": "TWT test double faced",
+  "Pattern type": "doubleFaced",
+  "Number of tablets": 2,
+  "Number of weaving rows": 8,
+  "Threading chart": [
+    [
+      11,
+      11
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      13,
+      13
+    ],
+    [
+      13,
+      13
+    ]
+  ],
+  "Tablet orientations": [
+    "/",
+    "\\"
+  ],
+  "Pattern design": {
+    "doubleFacedPatternChart": [
+      ".X",
+      "XX",
+      "X.",
+      ".."
+    ]
+  }
+}

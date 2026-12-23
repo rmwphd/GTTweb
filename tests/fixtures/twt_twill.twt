@@ -1,0 +1,80 @@
+{
+  "source": "Twisted Threads",
+  "version": "2.1",
+  "Colour palette": [
+    "#7a1313",
+    "#c32828",
+    "#f98c03",
+    "#fbe158",
+    "#6aa84f",
+    "#1f6d1f",
+    "#172f79",
+    "#3670b4",
+    "#76bae6",
+    "#a67bc8",
+    "#9025c5",
+    "#000000",
+    "#828282",
+    "#ffffff",
+    "#523f12",
+    "#aa8e4b"
+  ],
+  "Weft colour": 11,
+  "Number of holes": 4,
+  "Name": "TWT test broken twill",
+  "Pattern type": "brokenTwill",
+  "Number of tablets": 4,
+  "Number of weaving rows": 10,
+  "Threading chart": [
+    [
+      11,
+      13,
+      13,
+      11
+    ],
+    [
+      11,
+      11,
+      13,
+      13
+    ],
+    [
+      13,
+      11,
+      11,
+      13
+    ],
+    [
+      13,
+      13,
+      11,
+      11
+    ]
+  ],
+  "Tablet orientations": [
+    "/",
+    "/",
+    "/",
+    "/"
+  ],
+  "Pattern design": {
+    "twillDirection": "S",
+    "weavingStartRow": 3,
+    "twillPatternChart": [
+      "....",
+      "....",
+      ".XX.",
+      ".XX.",
+      "....",
+      "...."
+    ],
+    "twillDirectionChangeChart": [
+      "....",
+      "....",
+      "....",
+      "X...",
+      "....",
+      "...."
+    ]
+  }
+}
