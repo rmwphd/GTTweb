@@ -301,5 +301,29 @@ fs.readdirSync(path.join(__dirname, 'fixtures')).filter(f => f.endsWith('.gtt'))
   eq([GTT.twt.looksLikeTwt(fs.readFileSync(path.join(__dirname, 'fixtures', 'twt_twill.twt'), 'utf8')), GTT.twt.looksLikeTwt('<TWData>')], [true, false], 'twt detection');
 }
 
+// --- accented letters: saved the way GTT 1.17 reads them (Windows-1252) ---
+{
+  const make = (name, notes) => {
+    const p = GTT.edit.create('threaded', { cards: 2, holes: 4, name });
+    p.notes = notes;
+    return p;
+  };
+  const reopen = (bytes) => { const p = GTT.io.parse(GTT.io.decodeBytes(bytes), 'x.gtt'); return [p.name, p.notes]; };
+  const german = ['Gr\u00fc\u00dfe aus K\u00f6ln \u2013 5 \u20ac', '\u00c4\u00d6\u00dc & S\u00f6hne'];
+  const bytes = GTT.io.encodeBytes(GTT.io.write(make(...german)));
+  eq(reopen(bytes), german, 'umlauts survive saving and reopening');
+  eq(Buffer.from(bytes).includes(Buffer.from([0x47, 0x72, 0xFC, 0xDF, 0x65])), true, 'umlauts are single Windows-1252 bytes, as GTT expects');
+  eq(reopen(new TextEncoder().encode(GTT.io.write(make(...german)))), german, 'files saved as UTF-8 by older GTT Web versions still open correctly');
+  const polish = ['\u0141\u00f3d\u017a \ud83e\uddf5', '\u017b\u00f3\u0142\u0107'];
+  const text = GTT.io.write(make(...polish));
+  eq(reopen(GTT.io.encodeBytes(text)), polish, 'letters outside Windows-1252 survive too');
+  eq(/<Name>&#321;/.test(text), true, 'and are written in the one form GTT can still open');
+  const odd = ['a ]]> b', ''];
+  eq(reopen(GTT.io.encodeBytes(GTT.io.write(make(...odd)))), odd, 'a name containing ]]> survives');
+  const lb = GTT.edit.create('letteredband', {});
+  lb.text = ['\u00dc', '\u00df'];
+  eq(GTT.io.parse(GTT.io.decodeBytes(GTT.io.encodeBytes(GTT.io.write(lb))), 'x.gtt').text, lb.text, 'umlauts in lettered band text survive');
+}
+
 console.log(`${passes} passed, ${failures} failed`);
 process.exit(failures ? 1 : 0);

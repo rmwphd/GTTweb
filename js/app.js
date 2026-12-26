@@ -555,7 +555,7 @@
     var doc = activeDoc(); if (!doc) return;
     var text = GTT.io.write(doc.p);
     if (!doc.p.fileName) doc.p.fileName = baseName(doc) + '.gtt';
-    download(new Blob([text], { type: 'application/octet-stream' }), baseName(doc) + '.gtt');
+    download(new Blob([GTT.io.encodeBytes(text)], { type: 'application/octet-stream' }), baseName(doc) + '.gtt');
     doc.dirty = false; renderTabs();
     toast('Saved ' + baseName(doc) + '.gtt in GTT 1.17 format.');
   }

@@ -14,6 +14,7 @@ Findings from running the original GTT 1.17 under Wine and reading its files. Th
 - Brocade (1.17): `<Pattern Type="Brocade" GroundWeave="No">`, `<BrocadePicks>` with `<Pick Index>` (1-based, matches `<Pn>`), `<TieDowns>` (0-based card list) and `<Wefts>` (one digit per card, 0 = none, 1 = weft A). `<Wefts>` thread list, `<Cards>`, `<Palette>`, `<VisualPattern>` rows using letters A to E, and an optional `<GroundWeave><Pattern ...>` holding a whole nested pattern.
 - Twist-patterned: `<Threading>` is a comma separated S/Z list, one per card.
 - Files are CRLF, two-space indented, no XML declaration, Windows-1252.
+- GTT has its own small XML reader. It does not understand UTF-8, shows character references such as `&#321;` as typed, and cannot open a file whose name is split over two CDATA sections. GTT Web therefore saves Windows-1252 and writes any other letter as a reference in plain text. It also reads the UTF-8 files that GTT Web saved before December 2026.
 - Settings live in `settings.xml` beside GTT.exe, including default display ratios: image Width 3, Centre 0, End 5; double-face 2 by 4; brocade 2 by 2; 3/1 twill 2 by 6; twist-patterned 2 by 3.
 
 ## Threaded-in simulation rules (verified)
