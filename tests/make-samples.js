@@ -7,6 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 global.GTT = { _DOMParser: DOMParser, _XMLSerializer: XMLSerializer };
+require('../js/i18n.js');
+require('../js/lang/en.js');
 require('../js/colour.js');
 require('../js/gttio.js');
 

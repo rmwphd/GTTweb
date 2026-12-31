@@ -49,7 +49,7 @@
     var BLACK = 0, WHITE = 15;
     var w = Math.max(1, o.cards || 8), len = Math.max(1, o.length || 12);
     var rows = []; for (var r = 0; r < len; r++) rows.push(blankRow(w));
-    var base = { fileName: '', version: '1.17', warnings: [], name: o.name || 'New pattern', notes: '', palette: pal, paletteName: '', paletteInFile: true, selvedges: { left: [], right: [] } };
+    var base = { fileName: '', version: '1.17', warnings: [], name: o.name || GTT.t('new.name.default'), notes: '', palette: pal, paletteName: '', paletteInFile: true, selvedges: { left: [], right: [] } };
     var p;
     switch (kind) {
       case 'threaded':
@@ -70,11 +70,11 @@
         break;
       case 'brocade':
         p = Object.assign(base, { kind: 'brocade', width: w, cards: defaultCards(w, 4, WHITE, WHITE, 'alt'), visual: rows, brocadePicks: [],
-          wefts: [['Weft A', '#000000'], ['Weft B', '#0000ff'], ['Weft C', '#ff0000'], ['Weft D', '#008000'], ['Weft E', '#ffff00']].map(function (x) { return { name: x[0], colour: x[1], description: '' }; }) });
+          wefts: [['A', '#000000'], ['B', '#0000ff'], ['C', '#ff0000'], ['D', '#008000'], ['E', '#ffff00']].map(function (x) { return { name: GTT.t('brocade.weft.default', { letter: x[0] }), colour: x[1], description: '' }; }) });
         syncBrocade(p);
         break;
       case 'font':
-        p = Object.assign(base, { kind: 'font', font: { name: o.name || 'New font', notes: '', height: Math.max(1, o.cards || 12), defCharWidth: o.charWidth || 8, kerning: 1, threading: 'AllS', selvedges: { left: [], right: [] }, chars: [] } });
+        p = Object.assign(base, { kind: 'font', font: { name: o.name || GTT.t('new.name.defaultFont'), notes: '', height: Math.max(1, o.cards || 12), defCharWidth: o.charWidth || 8, kerning: 1, threading: 'AllS', selvedges: { left: [], right: [] }, chars: [] } });
         break;
       case 'letteredband':
         p = Object.assign(base, { kind: 'letteredband', text: [], fontName: '', font: { name: '', notes: '', height: 0, defCharWidth: 0, kerning: 1, threading: 'AllS', selvedges: { left: [], right: [] }, chars: [] } });
@@ -82,7 +82,6 @@
       default:
         throw new Error('Unknown pattern type ' + kind);
     }
-    p.kindLabel = GTT.io.KIND_LABEL[p.kind];
     return p;
   }
 
@@ -284,7 +283,7 @@
 
   function addPack(p, name, cards) {
     p.packs = p.packs || [];
-    var base = name || 'Pack ' + (p.packs.length + 1), nm = base, n = 2;
+    var base = name || GTT.t('packs.name.default', { number: p.packs.length + 1 }), nm = base, n = 2;
     while (p.packs.some(function (x) { return x.name === nm; })) nm = base + ' ' + (n++);
     p.packs.push({ name: nm, comment: '', cards: (cards || []).slice().sort(function (a, b) { return a - b; }) });
     return nm;
@@ -503,12 +502,12 @@
   }
 
   function joinable(a, b, how) {
-    if (a.kind !== b.kind) return 'Both patterns must be the same type.';
-    if (a.kind === 'font' || a.kind === 'letteredband') return 'Fonts and lettered bands cannot be joined.';
-    if (a.kind === 'twill' && a.backgroundTwill !== b.backgroundTwill) return 'Twill patterns with different background twill cannot be joined.';
+    if (a.kind !== b.kind) return GTT.t('join.differentType');
+    if (a.kind === 'font' || a.kind === 'letteredband') return GTT.t('join.notFonts');
+    if (a.kind === 'twill' && a.backgroundTwill !== b.backgroundTwill) return GTT.t('join.differentTwill');
     if (how === 'end') {
-      if (a.kind === 'threaded' && a.cards.length !== b.cards.length) return 'Joining end to end needs the same number of cards.';
-      if (a.kind !== 'threaded' && a.width !== b.width) return 'Joining end to end needs the same width.';
+      if (a.kind === 'threaded' && a.cards.length !== b.cards.length) return GTT.t('join.differentCards');
+      if (a.kind !== 'threaded' && a.width !== b.width) return GTT.t('join.differentWidth');
     }
     return '';
   }

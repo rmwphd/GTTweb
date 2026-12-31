@@ -18,103 +18,104 @@
     <span class="brand-name">GTT Web</span>
   </div>
   <div class="file-actions">
-    <button class="btn" id="btn-new">New pattern</button>
-    <label class="btn primary" for="file-input">Open pattern</label>
+    <button class="btn" id="btn-new" data-i18n="header.new">New pattern</button>
+    <label class="btn primary" for="file-input" data-i18n="header.open">Open pattern</label>
     <input id="file-input" type="file" accept=".gtt,.xml,.twt,.txt" multiple hidden>
-    <button class="btn" id="btn-save" disabled>Save .gtt</button>
-    <button class="btn" id="btn-png" disabled>Save image</button>
-    <button class="btn" id="btn-print" disabled>Print</button>
-    <button class="btn" id="btn-undo" disabled title="Undo (Ctrl+Z)">Undo</button>
-    <button class="btn" id="btn-redo" disabled title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button class="btn" id="btn-save" disabled data-i18n="header.save">Save .gtt</button>
+    <button class="btn" id="btn-png" disabled data-i18n="header.saveImage">Save image</button>
+    <button class="btn" id="btn-print" disabled data-i18n="header.print">Print</button>
+    <button class="btn" id="btn-undo" disabled title="Undo (Ctrl+Z)" data-i18n="header.undo" data-i18n-title="header.undo.hint">Undo</button>
+    <button class="btn" id="btn-redo" disabled title="Redo (Ctrl+Shift+Z)" data-i18n="header.redo" data-i18n-title="header.redo.hint">Redo</button>
+    <select id="language" class="language" aria-label="Language" data-i18n-aria-label="header.language" hidden></select>
   </div>
-  <nav class="doc-tabs" id="doc-tabs" aria-label="Open patterns"></nav>
+  <nav class="doc-tabs" id="doc-tabs" aria-label="Open patterns" data-i18n-aria-label="header.openPatterns"></nav>
 </header>
 
 <main id="workspace" class="workspace is-empty">
   <section class="welcome" id="welcome">
     <div class="welcome-band" aria-hidden="true"><canvas id="welcome-canvas"></canvas></div>
     <div class="welcome-text">
-      <h1>Your GTT patterns, woven again.</h1>
-      <p>Open any <code>.gtt</code> file from Guntram's Tabletweaving Thingy, or a <code>.twt</code> file downloaded from Twisted Threads, to see the band, the threading and the turning sequence. Nothing is uploaded; files stay on this device.</p>
+      <h1 data-i18n="welcome.title">Your GTT patterns, woven again.</h1>
+      <p data-i18n="welcome.intro">Open any <code>.gtt</code> file from Guntram's Tabletweaving Thingy, or a <code>.twt</code> file downloaded from Twisted Threads, to see the band, the threading and the turning sequence. Nothing is uploaded; files stay on this device.</p>
       <div class="welcome-actions">
-        <label class="btn primary big" for="file-input">Open a pattern</label>
-        <button class="btn big" id="btn-sample">Try a sample</button>
+        <label class="btn primary big" for="file-input" data-i18n="welcome.open">Open a pattern</label>
+        <button class="btn big" id="btn-sample" data-i18n="welcome.sample">Try a sample</button>
       </div>
-      <p class="hint">You can also drop files anywhere on this page.</p>
+      <p class="hint" data-i18n="welcome.drop">You can also drop files anywhere on this page.</p>
     </div>
   </section>
 
   <section class="viewer" id="viewer" hidden>
-    <div class="toolbar" id="toolbar" role="toolbar" aria-label="Display">
-      <div class="seg" role="group" aria-label="Image">
-        <button data-set="mode:real" aria-pressed="true">Woven</button>
-        <button data-set="mode:block" aria-pressed="false">Blocks</button>
-        <button data-set="mode:design" aria-pressed="false" title="The design as drawn in GTT's pattern editor">Design</button>
+    <div class="toolbar" id="toolbar" role="toolbar" aria-label="Display" data-i18n-aria-label="toolbar.label">
+      <div class="seg" role="group" aria-label="Image" data-i18n-aria-label="toolbar.image">
+        <button data-set="mode:real" aria-pressed="true" data-i18n="toolbar.woven">Woven</button>
+        <button data-set="mode:block" aria-pressed="false" data-i18n="toolbar.blocks">Blocks</button>
+        <button data-set="mode:design" aria-pressed="false" title="The design as drawn in GTT's pattern editor" data-i18n="toolbar.design" data-i18n-title="toolbar.design.hint">Design</button>
       </div>
-      <div class="seg" role="group" aria-label="Face">
-        <button data-set="reverse:false" aria-pressed="true">Front</button>
-        <button data-set="reverse:true" aria-pressed="false">Back</button>
+      <div class="seg" role="group" aria-label="Face" data-i18n-aria-label="toolbar.face">
+        <button data-set="reverse:false" aria-pressed="true" data-i18n="toolbar.front">Front</button>
+        <button data-set="reverse:true" aria-pressed="false" data-i18n="toolbar.back">Back</button>
       </div>
-      <div class="seg" role="group" aria-label="Orientation">
-        <button data-set="orient:v" aria-pressed="true" title="Vertical">Vertical</button>
-        <button data-set="orient:h" aria-pressed="false" title="Horizontal">Horizontal</button>
+      <div class="seg" role="group" aria-label="Orientation" data-i18n-aria-label="toolbar.orientation">
+        <button data-set="orient:v" aria-pressed="true" title="Vertical" data-i18n="toolbar.vertical" data-i18n-title="toolbar.vertical">Vertical</button>
+        <button data-set="orient:h" aria-pressed="false" title="Horizontal" data-i18n="toolbar.horizontal" data-i18n-title="toolbar.horizontal">Horizontal</button>
       </div>
-      <div class="seg" role="group" aria-label="Zoom">
-        <button id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <div class="seg" role="group" aria-label="Zoom" data-i18n-aria-label="toolbar.zoom">
+        <button id="zoom-out" aria-label="Zoom out" data-i18n-aria-label="toolbar.zoomOut">&minus;</button>
         <span class="zoom-val" id="zoom-val">100%</span>
-        <button id="zoom-in" aria-label="Zoom in">+</button>
+        <button id="zoom-in" aria-label="Zoom in" data-i18n-aria-label="toolbar.zoomIn">+</button>
       </div>
       <details class="menu" id="menu-show">
-        <summary class="btn">Show</summary>
+        <summary class="btn" data-i18n="show.title">Show</summary>
         <div class="menu-body">
-          <label><input type="checkbox" data-flag="colours"> Thread colours</label>
-          <label><input type="checkbox" data-flag="grid"> Outlines</label>
-          <label><input type="checkbox" data-flag="numbers"> Pick and card numbers</label>
-          <label><input type="checkbox" data-flag="boxes"> Turning boxes beside the band</label>
-          <label class="sub" id="twill-boxes-row" hidden>In twill, the boxes count
-            <select id="twill-boxes"><option value="rhythm">cards against the twill rhythm</option><option value="dirs">forwards and backwards</option></select></label>
-          <label><input type="checkbox" data-flag="threading"> Threading under the band</label>
-          <label><input type="checkbox" data-flag="highlights"> Guide lines every <input type="number" id="hl-x" min="0" max="99" class="tiny"> cards, <input type="number" id="hl-y" min="0" max="99" class="tiny"> picks</label>
+          <label><input type="checkbox" data-flag="colours"> <span data-i18n="show.colours">Thread colours</span></label>
+          <label><input type="checkbox" data-flag="grid"> <span data-i18n="show.outlines">Outlines</span></label>
+          <label><input type="checkbox" data-flag="numbers"> <span data-i18n="show.numbers">Pick and card numbers</span></label>
+          <label><input type="checkbox" data-flag="boxes"> <span data-i18n="show.boxes">Turning boxes beside the band</span></label>
+          <label class="sub" id="twill-boxes-row" hidden><span data-i18n="show.twillBoxes">In twill, the boxes count</span>
+            <select id="twill-boxes"><option value="rhythm" data-i18n="show.twillBoxes.rhythm">cards against the twill rhythm</option><option value="dirs" data-i18n="show.twillBoxes.directions">forwards and backwards</option></select></label>
+          <label><input type="checkbox" data-flag="threading"> <span data-i18n="show.threading">Threading under the band</span></label>
+          <label><input type="checkbox" data-flag="highlights"> <span data-i18n="show.guides.every">Guide lines every</span> <input type="number" id="hl-x" min="0" max="99" class="tiny"> <span data-i18n="show.guides.cards">cards,</span> <input type="number" id="hl-y" min="0" max="99" class="tiny"> <span data-i18n="show.guides.picks">picks</span></label>
           <hr>
-          <label><input type="checkbox" data-flag="dirChanges"> Direction changes</label>
-          <label><input type="checkbox" data-flag="twists"> Card twists</label>
-          <label><input type="checkbox" data-flag="idle"> Idling cards</label>
-          <label><input type="checkbox" data-flag="holeTags"> Uppermost hole</label>
-          <label><input type="checkbox" data-flag="turnDir"> Turning direction as
-            <select id="turn-style"><option value="letters">F and B</option><option value="lines">diagonal lines</option><option value="blocks">black and white blocks</option></select></label>
-          <label><input type="checkbox" data-flag="twining"> Twining direction (blocks)</label>
+          <label><input type="checkbox" data-flag="dirChanges"> <span data-i18n="show.directionChanges">Direction changes</span></label>
+          <label><input type="checkbox" data-flag="twists"> <span data-i18n="show.twists">Card twists</span></label>
+          <label><input type="checkbox" data-flag="idle"> <span data-i18n="show.idle">Idling cards</span></label>
+          <label><input type="checkbox" data-flag="holeTags"> <span data-i18n="show.uppermostHole">Uppermost hole</span></label>
+          <label><input type="checkbox" data-flag="turnDir"> <span data-i18n="show.turning">Turning direction as</span>
+            <select id="turn-style"><option value="letters" data-i18n="show.turning.letters">F and B</option><option value="lines" data-i18n="show.turning.lines">diagonal lines</option><option value="blocks" data-i18n="show.turning.blocks">black and white blocks</option></select></label>
+          <label><input type="checkbox" data-flag="twining"> <span data-i18n="show.twining">Twining direction (blocks)</span></label>
           <hr>
           <div class="profiles">
-            <span class="menu-note">Display profiles keep a set of these choices, like GTT's.</span>
-            <div class="prof-row"><select id="prof-list"></select><button class="btn small" id="prof-apply">Use</button><button class="btn small" id="prof-del">Delete</button></div>
-            <div class="prof-row"><input type="text" id="prof-name" placeholder="Profile name"><button class="btn small" id="prof-save">Save current</button></div>
+            <span class="menu-note" data-i18n="profiles.intro">Display profiles keep a set of these choices, like GTT's.</span>
+            <div class="prof-row"><select id="prof-list"></select><button class="btn small" id="prof-apply" data-i18n="profiles.use">Use</button><button class="btn small" id="prof-del" data-i18n="profiles.delete">Delete</button></div>
+            <div class="prof-row"><input type="text" id="prof-name" placeholder="Profile name" data-i18n-placeholder="profiles.name"><button class="btn small" id="prof-save" data-i18n="profiles.save">Save current</button></div>
           </div>
         </div>
       </details>
       <details class="menu" id="menu-weave" hidden>
-        <summary class="btn">Weaving</summary>
+        <summary class="btn" data-i18n="weaving.title">Weaving</summary>
         <div class="menu-body">
           <fieldset class="opt" id="weave-twill">
-            <legend>Change colours in the twill by</legend>
-            <label><input type="radio" name="interchange" value="turn"> Changing the turning sequence</label>
-            <label><input type="radio" name="interchange" value="twist"> Twisting cards</label>
+            <legend data-i18n="weaving.twill">Change colours in the twill by</legend>
+            <label><input type="radio" name="interchange" value="turn"> <span data-i18n="weaving.twill.turn">Changing the turning sequence</span></label>
+            <label><input type="radio" name="interchange" value="twist"> <span data-i18n="weaving.twistCards">Twisting cards</span></label>
           </fieldset>
           <fieldset class="opt" id="weave-twist">
-            <legend>Change twining direction by</legend>
-            <label><input type="radio" name="twistMode" value="turn"> Changing the turning direction</label>
-            <label><input type="radio" name="twistMode" value="twist"> Twisting cards</label>
+            <legend data-i18n="weaving.twist">Change twining direction by</legend>
+            <label><input type="radio" name="twistMode" value="turn"> <span data-i18n="weaving.twist.turn">Changing the turning direction</span></label>
+            <label><input type="radio" name="twistMode" value="twist"> <span data-i18n="weaving.twistCards">Twisting cards</span></label>
           </fieldset>
-          <p class="menu-note">These match the choices in GTT's settings. The first is GTT's default.</p>
+          <p class="menu-note" data-i18n="weaving.note">These match the choices in GTT's settings. The first is GTT's default.</p>
         </div>
       </details>
       <details class="menu" id="menu-ratios">
-        <summary class="btn">Proportions</summary>
+        <summary class="btn" data-i18n="proportions.title">Proportions</summary>
         <div class="menu-body ratios">
-          <p class="menu-note">How each thread is drawn. GTT's defaults are 3, 5 and 0.</p>
-          <label>Width <input type="number" id="r-width" min="1" max="20" step="0.5"></label>
-          <label>End height <input type="number" id="r-end" min="1" max="20" step="0.5"></label>
-          <label>Centre height <input type="number" id="r-centre" min="0" max="20" step="0.5"></label>
-          <button class="btn small" id="r-reset">Use GTT defaults</button>
+          <p class="menu-note" data-i18n="proportions.intro">How each thread is drawn. GTT's defaults are 3, 5 and 0.</p>
+          <label><span data-i18n="proportions.width">Width</span> <input type="number" id="r-width" min="1" max="20" step="0.5"></label>
+          <label><span data-i18n="proportions.endHeight">End height</span> <input type="number" id="r-end" min="1" max="20" step="0.5"></label>
+          <label><span data-i18n="proportions.centreHeight">Centre height</span> <input type="number" id="r-centre" min="0" max="20" step="0.5"></label>
+          <button class="btn small" id="r-reset" data-i18n="proportions.reset">Use GTT defaults</button>
         </div>
       </details>
     </div>
@@ -122,15 +123,15 @@
     <div class="stage">
       <div class="band-wrap" id="band-wrap">
         <p class="band-note" id="band-note" hidden></p>
-        <canvas id="band" aria-label="Woven band"></canvas>
+        <canvas id="band" aria-label="Woven band" data-i18n-aria-label="toolbar.band"></canvas>
       </div>
       <aside class="side" id="side">
         <div class="side-tabs" role="tablist">
-          <button role="tab" data-tab="turning" aria-selected="true">Turning</button>
-          <button role="tab" data-tab="threading" aria-selected="false">Threading</button>
-          <button role="tab" data-tab="pick" aria-selected="false">Pick</button>
-          <button role="tab" data-tab="details" aria-selected="false">Details</button>
-          <button role="tab" data-tab="edit" aria-selected="false">Edit</button>
+          <button role="tab" data-tab="turning" aria-selected="true" data-i18n="tab.turning">Turning</button>
+          <button role="tab" data-tab="threading" aria-selected="false" data-i18n="tab.threading">Threading</button>
+          <button role="tab" data-tab="pick" aria-selected="false" data-i18n="tab.pick">Pick</button>
+          <button role="tab" data-tab="details" aria-selected="false" data-i18n="tab.details">Details</button>
+          <button role="tab" data-tab="edit" aria-selected="false" data-i18n="tab.edit">Edit</button>
         </div>
         <div class="side-body" id="side-body"></div>
       </aside>
@@ -140,28 +141,28 @@
 
 <dialog id="new-dialog" class="dlg">
   <form method="dialog" id="new-form">
-    <h2>New pattern</h2>
-    <label>Type
+    <h2 data-i18n="new.title">New pattern</h2>
+    <label><span data-i18n="new.type">Type</span>
       <select id="new-kind">
-        <option value="threaded">Threaded-in</option>
-        <option value="doubleface">Double-face, 2 colours</option>
-        <option value="doubleface4">Double-face, multiple colours</option>
-        <option value="twill">3/1 broken twill</option>
-        <option value="twist">Twist-patterned</option>
-        <option value="brocade">Brocade</option>
-        <option value="font">Font (for lettered bands)</option>
-        <option value="letteredband">Lettered band</option>
+        <option value="threaded" data-i18n="kind.threaded">Threaded-in</option>
+        <option value="doubleface" data-i18n="new.doubleface2">Double-face, 2 colours</option>
+        <option value="doubleface4" data-i18n="new.doubleface4">Double-face, multiple colours</option>
+        <option value="twill" data-i18n="kind.twill">3/1 broken twill</option>
+        <option value="twist" data-i18n="kind.twist">Twist-patterned</option>
+        <option value="brocade" data-i18n="kind.brocade">Brocade</option>
+        <option value="font" data-i18n="new.font">Font (for lettered bands)</option>
+        <option value="letteredband" data-i18n="kind.letteredband">Lettered band</option>
       </select></label>
-    <label id="new-holes-row">Holes per card
+    <label id="new-holes-row"><span data-i18n="new.holes">Holes per card</span>
       <select id="new-holes"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-    <label id="new-cards-row"><span id="new-cards-label">Cards</span> <input type="number" id="new-cards" min="1" max="400" value="16"></label>
-    <label id="new-length-row">Rows <input type="number" id="new-length" min="1" max="2000" value="24"></label>
-    <label>Name <input type="text" id="new-name" value="New pattern"></label>
-    <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" id="new-ok">Create</button></div>
+    <label id="new-cards-row"><span id="new-cards-label" data-i18n="new.cards">Cards</span> <input type="number" id="new-cards" min="1" max="400" value="16"></label>
+    <label id="new-length-row"><span id="new-length-label" data-i18n="new.rows">Rows</span> <input type="number" id="new-length" min="1" max="2000" value="24"></label>
+    <label><span data-i18n="new.name">Name</span> <input type="text" id="new-name" value="New pattern" data-i18n-value="new.name.default"></label>
+    <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate data-i18n="new.cancel">Cancel</button><button class="btn primary" value="ok" id="new-ok" data-i18n="new.create">Create</button></div>
   </form>
 </dialog>
 
-<div class="drop-veil" id="drop-veil" hidden><p>Drop .gtt or .twt files to open them</p></div>
+<div class="drop-veil" id="drop-veil" hidden><p data-i18n="welcome.dropHere">Drop .gtt or .twt files to open them</p></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -172,6 +173,9 @@
   </symbol>
 </svg>
 
+<script src="js/i18n.js"></script>
+<!-- Languages: English first, then one line for each translation -->
+<script src="js/lang/en.js"></script>
 <script src="js/colour.js"></script>
 <script src="js/gttio.js"></script>
 <script src="js/twt.js"></script>

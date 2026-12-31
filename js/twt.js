@@ -95,7 +95,7 @@
       var start = design.twillDirection === 'Z' ? 3 - (t % 4) : (t + 3) % 4;
       return chartInstructions(d.pat, d.chg, rows, start);
     }
-    throw new Error('Unknown Twisted Threads pattern type "' + type + '".');
+    throw new Error(GTT.t('twt.unknownType', { type: type }));
   }
 
   // ---------- conversion ----------
@@ -103,12 +103,12 @@
   function parse(text, fileName) {
     var src = String(text || '').replace(/^﻿/, '');
     var o;
-    try { o = JSON.parse(src); } catch (e) { throw new Error('This Twisted Threads file is not valid JSON (' + e.message + ').'); }
+    try { o = JSON.parse(src); } catch (e) { throw new Error(GTT.t('twt.badJson', { reason: e.message })); }
 
     var type = field(o, ['Pattern type', 'patternType']);
-    var name = field(o, ['Name', 'name']) || (fileName || 'Twisted Threads pattern').replace(/(\.twt)?(\.txt)?$/i, '');
+    var name = field(o, ['Name', 'name']) || (fileName || GTT.t('twt.name.default')).replace(/(\.twt)?(\.txt)?$/i, '');
     if (type === 'freehand') {
-      throw new Error('"' + name + '" is a freehand drawing in Twisted Threads. It has no tablet turning to weave, so GTT Web cannot open it.');
+      throw new Error(GTT.t('twt.freehand', { name: name }));
     }
     var holes = field(o, ['Number of holes', 'holes']);
     var nTablets = field(o, ['Number of tablets', 'numberOfTablets']);
@@ -117,15 +117,15 @@
     var threading = field(o, ['Threading chart', 'threading']);
     var orientations = field(o, ['Tablet orientations', 'orientations']) || [];
     var design = field(o, ['Pattern design', 'patternDesign']) || {};
-    if (!type || !holes || !nTablets || !rows || !threading) throw new Error('This does not look like a Twisted Threads pattern: some required parts are missing.');
+    if (!type || !holes || !nTablets || !rows || !threading) throw new Error(GTT.t('twt.incomplete'));
 
     var warnings = [];
-    if (holes < 3) warnings.push('This pattern uses ' + holes + '-hole tablets. GTT works with 3 to 8 holes, so the band may not look exactly as it does in Twisted Threads.');
+    if (holes < 3) warnings.push(GTT.t('twt.fewHoles', { holes: holes }));
 
     // Palette: GTT files hold 16 colours.
     palette = palette.map(function (c) { return /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : '#000000'; });
     while (palette.length < 16) palette.push(GTT.colour.defaultPalette()[palette.length]);
-    if (palette.length > 16) warnings.push('Twisted Threads used more than 16 colours. Only the first 16 are kept.');
+    if (palette.length > 16) warnings.push(GTT.t('twt.manyColours'));
 
     // Empty holes (-1) get a palette slot of their own.
     var emptySlot = null;
@@ -140,7 +140,7 @@
           for (var s = 15; s >= 0; s--) if (!used[s]) { emptySlot = s; break; }
           if (emptySlot === null) emptySlot = 15;
           palette[emptySlot] = '#ececec';
-          warnings.push('Some holes are empty in Twisted Threads. GTT has no empty holes, so they are shown in palette colour ' + (emptySlot + 1) + ' (light grey).');
+          warnings.push(GTT.t('twt.emptyHoles', { number: emptySlot + 1 }));
         }
         return emptySlot;
       }
@@ -199,25 +199,24 @@
       picks.push(acts);
     }
 
-    var TYPE_LABEL = { individual: 'individual', allTogether: 'all together', doubleFaced: 'double faced', brokenTwill: '3/1 broken twill' };
     var notes = [];
     var desc = field(o, ['Description', 'description']);
     if (desc) notes.push(desc);
     var tn = field(o, ['Threading notes', 'threadingNotes']);
-    if (tn) notes.push('Threading notes: ' + tn);
+    if (tn) notes.push(GTT.t('twt.threadingNotes', { notes: tn }));
     var wn = field(o, ['Weaving notes', 'weavingNotes']);
-    if (wn) notes.push('Weaving notes: ' + wn);
+    if (wn) notes.push(GTT.t('twt.weavingNotes', { notes: wn }));
     var tags = field(o, ['Tags', 'tags']);
-    var info = 'Imported from Twisted Threads (' + (TYPE_LABEL[type] || type) + ' pattern).';
+    var info = [GTT.t('twt.imported.' + type)];
     var weft = field(o, ['Weft colour', 'weftColor']);
-    if (typeof weft === 'number' && palette[weft]) info += ' Weft colour: palette colour ' + (weft + 1) + ' (' + palette[weft] + ').';
-    if (tags && tags.length) info += ' Tags: ' + tags.join(', ') + '.';
-    if (lb || rb) info += ' Border tablets: ' + (lb ? lb.n + ' on the left' : '') + (lb && rb ? ', ' : '') + (rb ? rb.n + ' on the right' : '') + '.';
-    if (skip) info += ' Weaving starts at Twisted Threads row ' + design.weavingStartRow + '; the threading shown is the tablets’ position at that row.';
-    notes.push(info);
+    if (typeof weft === 'number' && palette[weft]) info.push(GTT.t('twt.weft', { number: weft + 1, colour: palette[weft] }));
+    if (tags && tags.length) info.push(GTT.t('twt.tags', { tags: tags.join(', ') }));
+    if (lb || rb) info.push(GTT.t('twt.borders', { left: lb ? lb.n : 0, right: rb ? rb.n : 0 }));
+    if (skip) info.push(GTT.t('twt.startRow', { row: design.weavingStartRow }));
+    notes.push(info.join(' '));
 
     return {
-      kind: 'threaded', kindLabel: GTT.io.KIND_LABEL.threaded,
+      kind: 'threaded',
       fileName: (fileName || name).replace(/(\.twt)?(\.txt)?$/i, '') + '.gtt',
       version: '1.17', name: name, notes: notes.join('\n\n'),
       palette: palette.slice(0, 16), paletteName: '', paletteInFile: true,

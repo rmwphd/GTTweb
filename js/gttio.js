@@ -48,15 +48,8 @@
     'font': 'font'
   };
 
-  var KIND_LABEL = {
-    threaded: 'Threaded-in',
-    doubleface: 'Double-face',
-    twill: '3/1 broken twill',
-    brocade: 'Brocade',
-    letteredband: 'Lettered band',
-    twist: 'Twist-patterned',
-    font: 'Font'
-  };
+  // The name of a pattern type, as people see it.
+  function kindLabel(kind) { return GTT.t('kind.' + kind); }
 
   // ---------- decoding bytes ----------
 
@@ -127,7 +120,7 @@
       var fixed = src.replace(/&(?!(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
       var r2 = tryParse(fixed);
       if (!r2.errs.length) return r2.doc;
-      throw new Error('This file is not valid XML: ' + r.errs[0]);
+      throw new Error(GTT.t('file.badXml', { reason: r.errs[0] }));
     }
     return r.doc;
   }
@@ -240,10 +233,10 @@
   function parse(src, filename) {
     var doc = parseXml(src);
     var root = doc.documentElement;
-    if (!root || root.nodeName !== 'TWData') throw new Error('This is not a GTT pattern file (no <TWData> element).');
+    if (!root || root.nodeName !== 'TWData') throw new Error(GTT.t('file.notGtt'));
     var source = kidText(root, 'Source').trim();
     var warnings = [];
-    if (source && source !== SOURCE) warnings.push('The file says it came from "' + source + '", not GTT. It may not load correctly.');
+    if (source && source !== SOURCE) warnings.push(GTT.t('file.otherSource', { source: source }));
 
     var p = {
       fileName: filename || '',
@@ -263,12 +256,12 @@
       p.palette = colour.defaultPalette();
       return finish(p);
     }
-    if (!patEl) throw new Error('This GTT file has no <Pattern> section.');
+    if (!patEl) throw new Error(GTT.t('file.noPattern'));
 
     var type = attr(patEl, 'Type');
     p.typeAttr = type;
     p.kind = KIND_BY_TYPE[type.toLowerCase()];
-    if (!p.kind) throw new Error('Unknown GTT pattern type "' + type + '".');
+    if (!p.kind) throw new Error(GTT.t('file.unknownType', { type: type }));
 
     p.name = kidText(patEl, 'Name');
     p.notes = cleanNotes(kidText(patEl, 'Notes'));
@@ -331,7 +324,7 @@
         if (gw && kid(gw, 'Pattern')) {
           try {
             p.groundWeave = parsePatternElement(kid(gw, 'Pattern'));
-          } catch (e) { warnings.push('The ground weave could not be read: ' + e.message); }
+          } catch (e) { warnings.push(GTT.t('file.badGroundWeave', { reason: e.message })); }
         }
         break;
 
@@ -356,8 +349,7 @@
   }
 
   function finish(p) {
-    p.kindLabel = KIND_LABEL[p.kind];
-    if (!p.name) p.name = (p.fileName || '').replace(/\.gtt$/i, '') || 'Untitled pattern';
+    if (!p.name) p.name = (p.fileName || '').replace(/\.gtt$/i, '') || GTT.t('file.untitled');
     return p;
   }
 
@@ -582,6 +574,6 @@
     encodeBytes: encodeBytes,
     parse: parse,
     write: write,
-    KIND_LABEL: KIND_LABEL
+    kindLabel: kindLabel
   };
 })(typeof window !== 'undefined' ? (window.GTT = window.GTT || {}) : (module.exports = global.GTT = global.GTT || {}));

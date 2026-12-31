@@ -44,6 +44,10 @@ Open `index.html` in a browser. No build step and no server are needed, although
 
 To publish it on your own GitHub Pages site, fork this repository and turn on Pages for the main branch (root folder).
 
+## Translations
+
+GTT Web can be translated. Each language is one file in `js/lang/`, and [docs/translating.md](docs/translating.md) explains how to add one.
+
 ## How the weaving results were checked
 
 The weaving rules were measured from GTT 1.17 itself, running under Wine, using test patterns with a different colour in every hole. The fixtures in `tests/fixtures` are those test patterns, and `tests/run.js` checks GTT Web against what GTT drew:
@@ -59,6 +63,7 @@ Run the tests with Node:
 ```
 npm install
 node tests/run.js
+node tests/translations.js
 ```
 
 `node tests/make-samples.js` rebuilds the two bundled sample patterns.

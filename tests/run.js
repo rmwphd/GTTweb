@@ -10,6 +10,8 @@ const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 global.GTT = {};
 GTT._DOMParser = DOMParser;
 GTT._XMLSerializer = XMLSerializer;
+require('../js/i18n.js');
+require('../js/lang/en.js');
 require('../js/colour.js');
 require('../js/gttio.js');
 require('../js/twt.js');

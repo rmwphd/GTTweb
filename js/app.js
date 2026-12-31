@@ -3,6 +3,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  var t = GTT.t;
   var ZOOMS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20];
   var BASE_ZOOM = 4;
   var STORE_KEY = 'gttweb.view.v1';
@@ -45,12 +46,12 @@
 
   var toastTimer = null;
   function toast(msg, isError) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.className = 'toast' + (isError ? ' error' : '');
-    t.hidden = false;
+    var box = $('toast');
+    box.textContent = msg;
+    box.className = 'toast' + (isError ? ' error' : '');
+    box.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, isError ? 7000 : 3200);
+    toastTimer = setTimeout(function () { box.hidden = true; }, isError ? 7000 : 3200);
   }
 
   /* ---------- documents ---------- */
@@ -66,7 +67,7 @@
       doc.woven = GTT.gen.generate(doc.p, state.view.weave) || doc.p;
     } catch (e) {
       doc.woven = null;
-      toast('The turning sequence for this pattern could not be worked out. ' + e.message, true);
+      toast(t('app.noTurningSequence', { reason: e.message }), true);
     }
     doc.sim = doc.woven ? GTT.sim.simulate(doc.woven) : null;
     if (doc.sim && doc.selectedPick !== null && doc.selectedPick >= doc.sim.nPicks) doc.selectedPick = null;
@@ -99,7 +100,7 @@
       across = (p.width || (p.font ? p.font.height : 20)) * 3;
       along = Math.max(1, (p.length || (p.visual ? p.visual.length : 20))) * 4.5;
     }
-    if (v.orient === 'h') { var t = across; across = along; along = t; }
+    if (v.orient === 'h') { var swap = across; across = along; along = swap; }
     var best = ZOOMS[0];
     ZOOMS.forEach(function (z) {
       if (z <= 10 && across * z + 60 <= availW && (along * z + 60 <= availH || z <= 3)) best = z;
@@ -110,7 +111,7 @@
   function closeDoc(id) {
     var i = state.docs.findIndex(function (d) { return d.id === id; });
     if (i < 0) return;
-    if (state.docs[i].dirty && !window.confirm('"' + state.docs[i].p.name + '" has changes that are not saved. Close it anyway?')) return;
+    if (state.docs[i].dirty && !window.confirm(t('app.confirmClose', { name: state.docs[i].p.name }))) return;
     state.docs.splice(i, 1);
     if (state.active === id) state.active = state.docs.length ? state.docs[Math.max(0, i - 1)].id : null;
     refresh();
@@ -122,7 +123,7 @@
       addDoc(isTwt ? GTT.twt.parse(text, fileName) : GTT.io.parse(text, fileName));
       return true;
     } catch (e) {
-      toast('Could not open ' + (fileName || 'the file') + '. ' + e.message, true);
+      toast(t('app.cannotOpen', { file: fileName || t('app.theFile'), reason: e.message }), true);
       return false;
     }
   }
@@ -136,7 +137,7 @@
         while (i < bytes.length && bytes[i] <= 32) i++;
         var text = bytes[i] === 0x7B ? new TextDecoder('utf-8').decode(bytes) : GTT.io.decodeBytes(buf);
         openText(text, f.name);
-      }).catch(function (e) { toast('Could not read ' + f.name + '. ' + e.message, true); });
+      }).catch(function (e) { toast(t('app.cannotRead', { file: f.name, reason: e.message }), true); });
     });
   }
 
@@ -222,7 +223,7 @@
       }
       if (!grid.length) {
         var ctx = canvas.getContext('2d'); canvas.width = canvas.height = 1; ctx.clearRect(0, 0, 1, 1);
-        note.textContent = 'This pattern has no design to show yet.'; note.hidden = false;
+        note.textContent = t('app.noDesign'); note.hidden = false;
         return;
       }
       L = GTT.render.drawGrid(canvas, grid, Object.assign({}, o, { mode: 'block' }), colourFor, opts);
@@ -257,7 +258,7 @@
     var out = [];
     acts.forEach(function (a) {
       if (a.target !== 'Pack') return;
-      var verb = a.type === 'Twist' ? 'twist' : (a.dir === 'B' ? 'B' : (a.dir === 'I' ? 'idle' : 'F'));
+      var verb = a.type === 'Twist' ? t('turning.pack.twist') : (a.dir === 'B' ? 'B' : (a.dir === 'I' ? t('turning.pack.idle') : 'F'));
       out.push(a.id + ' ' + verb);
     });
     return out.join(', ');
@@ -266,23 +267,24 @@
   function turningPanel(doc) {
     var p = doc.p;
     var s = doc.sim;
-    if (!s) return '<p class="muted">No turning sequence is available for this pattern.</p>';
-    if (!s.nPicks) return '<p class="muted">This pattern has no picks yet.</p>';
-    var gen = p.kind !== 'threaded' ? '<p class="muted">Worked out from the ' + esc(p.kindLabel.toLowerCase()) + ' design, the same way GTT does it.</p>' : '';
+    if (!s) return '<p class="muted">' + t('turning.none') + '</p>';
+    if (!s.nPicks) return '<p class="muted">' + t('turning.noPicks') + '</p>';
+    var gen = p.kind !== 'threaded' ? '<p class="muted">' + t('turning.workedOut') + '</p>' : '';
     var usesPacks = s.summary.some(function (x) { return x.packs; });
     var anyIdle = s.summary.some(function (x) { return x.I.length && x.I.length < s.nCards; });
     var rhythmBoxes = state.view.twillBoxes !== 'dirs' && doc.woven && doc.woven.rhythm;
     var legend = rhythmBoxes
-      ? '<span class="bx f">5</span> keep the twill rhythm <span class="bx b">5</span> turn against it. Beside the band, each pick reads from card 1: the numbers count neighbouring cards. In a blank area every card keeps its rhythm (two forwards, two backwards, one pick behind the card to its left), so only the cards making the figure are counted. The table below gives the actual directions.'
-      : '<span class="bx f">5</span> turn forwards <span class="bx b">5</span> turn backwards <span class="bx i">5</span> idle <span class="bx d">5</span> double turn. Beside the band, each pick reads from card 1: the numbers count neighbouring cards that turn together.';
+      ? '<span class="bx f">5</span> ' + t('turning.box.withRhythm') + ' <span class="bx b">5</span> ' + t('turning.box.againstRhythm') + ' ' + t('turning.box.rhythmExplained')
+      : '<span class="bx f">5</span> ' + t('turning.box.forwards') + ' <span class="bx b">5</span> ' + t('turning.box.backwards') +
+        ' <span class="bx i">5</span> ' + t('turning.box.idle') + ' <span class="bx d">5</span> ' + t('turning.box.double') + ' ' + t('turning.box.explained');
     var h = gen + (state.view.flags.boxes ? '<p class="muted legend">' + legend + '</p>' : '');
-    h += '<table class="seq"><thead><tr><th class="n">Pick</th><th>Forwards</th><th>Backwards</th>' +
-      (anyIdle ? '<th>Idle</th>' : '') + '<th>Twist</th>' + (usesPacks ? '<th>Packs</th>' : '') + '</tr></thead><tbody>';
+    h += '<table class="seq"><thead><tr><th class="n">' + t('turning.pick') + '</th><th>' + t('turning.forwards') + '</th><th>' + t('turning.backwards') + '</th>' +
+      (anyIdle ? '<th>' + t('turning.idle') + '</th>' : '') + '<th>' + t('turning.twist') + '</th>' + (usesPacks ? '<th>' + t('turning.packs') + '</th>' : '') + '</tr></thead><tbody>';
     for (var k = s.nPicks - 1; k >= 0; k--) {
       var x = s.summary[k];
       h += '<tr data-pick="' + k + '"' + (doc.selectedPick === k ? ' class="sel"' : '') + '><td class="n">' + (k + 1) + '</td><td>' +
         GTT.sim.formatRanges(x.F) + '</td><td>' + GTT.sim.formatRanges(x.B) + '</td>' +
-        (anyIdle ? '<td>' + (x.I.length < s.nCards ? GTT.sim.formatRanges(x.I) : 'all') + '</td>' : '') +
+        (anyIdle ? '<td>' + (x.I.length < s.nCards ? GTT.sim.formatRanges(x.I) : t('turning.all')) + '</td>' : '') +
         '<td>' + GTT.sim.formatRanges(x.twist) + '</td>' +
         (usesPacks ? '<td>' + esc(packSummary(x.actions)) + '</td>' : '') + '</tr>';
     }
@@ -294,16 +296,16 @@
     var cards = p.cards || [];
     if (doc.p.kind === 'twist') {
       p = doc.p;
-      var t = '<p class="muted">Twist-patterned bands use one colour per card. Threading for each card:</p><div class="chart-scroll"><table class="thread-chart"><tr>';
-      (p.twistThreading || []).forEach(function (_, i) { t += '<th>' + (i + 1) + '</th>'; });
-      t += '</tr><tr>';
-      (p.twistThreading || []).forEach(function (th) { t += '<td class="thr">' + th + '</td>'; });
-      return t + '</tr></table></div>';
+      var chart = '<p class="muted">' + t('threading.twistPatterned') + '</p><div class="chart-scroll"><table class="thread-chart"><tr>';
+      (p.twistThreading || []).forEach(function (_, i) { chart += '<th>' + (i + 1) + '</th>'; });
+      chart += '</tr><tr>';
+      (p.twistThreading || []).forEach(function (th) { chart += '<td class="thr">' + th + '</td>'; });
+      return chart + '</tr></table></div>';
     }
-    if (!cards.length) return '<p class="muted">This pattern has no cards.</p>';
+    if (!cards.length) return '<p class="muted">' + t('threading.noCards') + '</p>';
     var nH = 0;
     cards.forEach(function (c) { nH = Math.max(nH, c.holes.length); });
-    var h = '<p class="muted">Each column is a card, numbered from the left. Rows are holes A to ' + GTT.sim.holeLetter(nH - 1) + '.</p>';
+    var h = '<p class="muted">' + t('threading.explained', { lastHole: GTT.sim.holeLetter(nH - 1) }) + '</p>';
     h += '<div class="chart-scroll"><table class="thread-chart"><tr><th></th>';
     cards.forEach(function (_, i) { h += '<th>' + (i + 1) + '</th>'; });
     h += '</tr>';
@@ -312,7 +314,7 @@
       cards.forEach(function (c) {
         if (r < c.holes.length) {
           var col = p.palette[c.holes[r]] || '#000';
-          h += '<td style="background:' + col + '" title="Card hole ' + GTT.sim.holeLetter(r) + ': colour ' + (c.holes[r] + 1) + ' ' + col + '"></td>';
+          h += '<td style="background:' + col + '" title="' + esc(t('threading.hole', { hole: GTT.sim.holeLetter(r), number: c.holes[r] + 1, colour: col })) + '"></td>';
         } else h += '<td class="thr"></td>';
       });
       h += '</tr>';
@@ -322,9 +324,9 @@
     h += '</tr></table></div>';
     var sel = p.selvedges;
     if (sel && (sel.left.length || sel.right.length)) {
-      h += '<p class="muted">Selvedges: ' + sel.left.length + ' cards on the left, ' + sel.right.length + ' on the right.</p>';
+      h += '<p class="muted">' + t('threading.selvedges', { left: sel.left.length, right: sel.right.length }) + '</p>';
     }
-    h += '<h3>Colours</h3>' + swatches(p);
+    h += '<h3>' + t('threading.colours') + '</h3>' + swatches(p);
     return h;
   }
 
@@ -332,66 +334,69 @@
     var used = {};
     (p.cards || []).forEach(function (c) { c.holes.forEach(function (x) { used[x] = (used[x] || 0) + 1; }); });
     var keys = Object.keys(used).map(Number).sort(function (a, b) { return a - b; });
-    if (!keys.length) return '<p class="muted">No thread colours are set.</p>';
+    if (!keys.length) return '<p class="muted">' + t('threading.noColours') + '</p>';
     return '<div class="swatches">' + keys.map(function (k) {
-      return '<span class="swatch"><i style="background:' + p.palette[k] + '"></i>' + (k + 1) + ' <span class="muted">(' + used[k] + ' threads)</span></span>';
+      return '<span class="swatch"><i style="background:' + p.palette[k] + '"></i>' + (k + 1) + ' <span class="muted">' + t('threading.threads', { n: used[k] }) + '</span></span>';
     }).join('') + '</div>';
   }
 
   function pickPanel(doc) {
     var s = doc.sim;
-    if (!s) return '<p class="muted">Pick-by-pick details are not available for this pattern.</p>';
-    if (!s.nPicks) return '<p class="muted">This pattern has no picks yet.</p>';
+    if (!s) return '<p class="muted">' + t('pick.none') + '</p>';
+    if (!s.nPicks) return '<p class="muted">' + t('turning.noPicks') + '</p>';
     var k = doc.selectedPick === null ? 0 : doc.selectedPick;
     var x = s.summary[k];
-    var h = '<div class="pick-nav"><button class="btn small" data-pick-step="-1" aria-label="Previous pick">Previous</button>' +
-      '<label>Pick <input type="number" id="pick-input" min="1" max="' + s.nPicks + '" value="' + (k + 1) + '"></label>' +
-      '<span class="muted">of ' + s.nPicks + '</span>' +
-      '<button class="btn small" data-pick-step="1" aria-label="Next pick">Next</button></div>';
+    var h = '<div class="pick-nav"><button class="btn small" data-pick-step="-1" aria-label="' + esc(t('pick.previous.label')) + '">' + t('pick.previous') + '</button>' +
+      '<label>' + t('pick.pick') + ' <input type="number" id="pick-input" min="1" max="' + s.nPicks + '" value="' + (k + 1) + '"></label>' +
+      '<span class="muted">' + t('pick.of', { count: s.nPicks }) + '</span>' +
+      '<button class="btn small" data-pick-step="1" aria-label="' + esc(t('pick.next.label')) + '">' + t('pick.next') + '</button></div>';
     var lines = [];
-    function cardsText(list) { return list.length === s.nCards ? 'all cards' : (list.length === 1 ? 'card ' : 'cards ') + GTT.sim.formatRanges(list); }
-    if (x.twist.length) lines.push('First twist ' + cardsText(x.twist) + '.');
-    if (x.F.length) lines.push('Turn forwards: ' + cardsText(x.F) + '.');
-    if (x.B.length) lines.push('Turn backwards: ' + cardsText(x.B) + '.');
-    if (x.I.length) lines.push('Leave idle: ' + cardsText(x.I) + '.');
+    function cardsText(list) { return list.length === s.nCards ? t('pick.allCards') : t('pick.cards', { n: list.length, list: GTT.sim.formatRanges(list) }); }
+    if (x.twist.length) lines.push(t('pick.twist', { cards: cardsText(x.twist) }));
+    if (x.F.length) lines.push(t('pick.forwards', { cards: cardsText(x.F) }));
+    if (x.B.length) lines.push(t('pick.backwards', { cards: cardsText(x.B) }));
+    if (x.I.length) lines.push(t('pick.idle', { cards: cardsText(x.I) }));
     var dist2 = s.rows[k].map(function (c, i) { return c.dist > 1 && c.dir !== 'I' ? i + 1 : 0; }).filter(Boolean);
-    if (dist2.length) { var t2 = cardsText(dist2); lines.push(t2.charAt(0).toUpperCase() + t2.slice(1) + ' turn twice (a half turn).'); }
+    if (dist2.length) { var line = t('pick.double', { cards: cardsText(dist2) }); lines.push(line.charAt(0).toUpperCase() + line.slice(1)); }
     h += '<p>' + lines.map(esc).join('<br>') + '</p>';
-    h += '<h3>Top thread on each card after this pick</h3><div class="cards-now">';
+    h += '<h3>' + t('pick.topThread') + '</h3><div class="cards-now">';
     s.rows[k].forEach(function (c, i) {
       var col = c.colour;
       h += '<div class="card-now dir-' + c.dir + '"><b>' + (i + 1) + '</b><span class="dot" style="background:' + col + ';color:' + (GTT.colour.isDark(col) ? '#fff' : '#000') + '">' +
-        GTT.sim.holeLetter(c.tag) + '</span>' + (c.dir === 'I' ? 'idle' : c.dir) + ' ' + c.thread + '</div>';
+        GTT.sim.holeLetter(c.tag) + '</span>' + (c.dir === 'I' ? t('pick.cardIdle') : c.dir) + ' ' + c.thread + '</div>';
     });
-    return h + '</div><p class="muted">Letters show the uppermost hole, as in GTT. Cards with a dark edge turn backwards.</p>';
+    return h + '</div><p class="muted">' + t('pick.explained') + '</p>';
   }
 
   function detailsPanel(doc) {
     var p = doc.p;
+    function fact(name, value) { return '<dt>' + name + '</dt><dd>' + esc(value) + '</dd>'; }
     var h = '<h2>' + esc(p.name) + '</h2>';
-    h += '<dl class="facts"><dt>Type</dt><dd>' + esc(p.kindLabel) + '</dd>';
-    if (p.fileName) h += '<dt>File</dt><dd>' + esc(p.fileName) + '</dd>';
-    if (p.version) h += '<dt>Saved by</dt><dd>GTT ' + esc(p.version) + '</dd>';
+    h += '<dl class="facts">' + fact(t('details.type'), GTT.io.kindLabel(p.kind));
+    if (p.fileName) h += fact(t('details.file'), p.fileName);
+    if (p.version) h += fact(t('details.savedBy'), 'GTT ' + p.version);
     if (p.kind === 'threaded') {
       var holes = {};
       p.cards.forEach(function (c) { holes[c.holes.length] = 1; });
-      h += '<dt>Cards</dt><dd>' + p.cards.length + ' (' + Object.keys(holes).join(', ') + ' holes)</dd>';
-      h += '<dt>Picks</dt><dd>' + p.picks.length + '</dd>';
-      if (p.packs.length) h += '<dt>Packs</dt><dd>' + p.packs.map(function (pk) { return esc(pk.name) + ' (' + pk.cards.length + ')'; }).join(', ') + '</dd>';
+      h += fact(t('details.cards'), t('details.cards.value', { cards: p.cards.length, holes: Object.keys(holes).join(', ') }));
+      h += fact(t('details.picks'), p.picks.length);
+      if (p.packs.length) h += fact(t('details.packs'), p.packs.map(function (pk) { return pk.name + ' (' + pk.cards.length + ')'; }).join(', '));
     } else if (p.kind === 'font') {
-      h += '<dt>Letters</dt><dd>' + p.font.chars.length + '</dd><dt>Height</dt><dd>' + p.font.height + ' cards</dd>';
+      h += fact(t('details.letters'), p.font.chars.length) + fact(t('details.height'), t('details.height.value', { cards: p.font.height }));
     } else if (p.kind === 'letteredband') {
-      h += '<dt>Text</dt><dd>' + esc((p.text || []).join('')) + '</dd><dt>Font</dt><dd>' + esc(p.fontName || '') + '</dd>';
+      h += fact(t('details.text'), (p.text || []).join('')) + fact(t('details.font'), p.fontName || '');
     } else {
-      h += '<dt>Size</dt><dd>' + (p.width || 0) + ' cards by ' + (p.length || (p.brocadePicks ? p.brocadePicks.length : 0)) + (p.kind === 'brocade' ? ' picks' : ' rows') + '</dd>';
-      if (p.kind === 'doubleface' || p.kind === 'twill') h += '<dt>Colours</dt><dd>' + p.colourCount + '</dd>';
-      if (p.kind === 'twill' && p.backgroundTwill) h += '<dt>Background</dt><dd>' + p.backgroundTwill + '-twill</dd>';
+      h += fact(t('details.size'), p.kind === 'brocade'
+        ? t('details.size.picks', { cards: p.width || 0, picks: p.length || (p.brocadePicks ? p.brocadePicks.length : 0) })
+        : t('details.size.rows', { cards: p.width || 0, rows: p.length || 0 }));
+      if (p.kind === 'doubleface' || p.kind === 'twill') h += fact(t('details.colours'), p.colourCount);
+      if (p.kind === 'twill' && p.backgroundTwill) h += fact(t('details.background'), t('details.background.value', { direction: p.backgroundTwill }));
     }
     h += '</dl>';
-    h += '<h3>Notes</h3>' + (p.notes ? '<div class="notes">' + esc(p.notes) + '</div>' : '<p class="muted">No notes.</p>');
-    if (p.kind !== 'font' && p.kind !== 'twist') h += '<h3>Palette' + (p.paletteName ? ': ' + esc(p.paletteName) : '') + '</h3>' +
+    h += '<h3>' + t('details.notes') + '</h3>' + (p.notes ? '<div class="notes">' + esc(p.notes) + '</div>' : '<p class="muted">' + t('details.noNotes') + '</p>');
+    if (p.kind !== 'font' && p.kind !== 'twist') h += '<h3>' + (p.paletteName ? t('details.palette.named', { name: esc(p.paletteName) }) : t('details.palette')) + '</h3>' +
       '<div class="swatches">' + p.palette.slice(0, 16).map(function (c, i) { return '<span class="swatch"><i style="background:' + c + '"></i>' + (i + 1) + '</span>'; }).join('') + '</div>';
-    if (p.warnings && p.warnings.length) h += '<h3>Warnings</h3>' + p.warnings.map(function (w) { return '<p class="warn">' + esc(w) + '</p>'; }).join('');
+    if (p.warnings && p.warnings.length) h += '<h3>' + t('details.warnings') + '</h3>' + p.warnings.map(function (w) { return '<p class="warn">' + esc(w) + '</p>'; }).join('');
     return h;
   }
 
@@ -413,8 +418,8 @@
   }
 
   function scrollKey(el, i) {
-    var t = el.firstElementChild;
-    return i + ':' + (t ? t.className : '');
+    var chart = el.firstElementChild;
+    return i + ':' + (chart ? chart.className : '');
   }
   function scrollState(root) {
     var out = {};
@@ -465,7 +470,7 @@
       var b = document.createElement('div');
       b.className = 'doc-tab';
       b.setAttribute('aria-current', String(d.id === state.active));
-      b.innerHTML = '<span></span><button class="x" aria-label="Close">&times;</button>';
+      b.innerHTML = '<span></span><button class="x" aria-label="' + esc(t('header.closePattern')) + '">&times;</button>';
       b.querySelector('span').textContent = (d.dirty ? '\u2022 ' : '') + d.p.name;
       b.title = d.p.fileName || d.p.name;
       b.tabIndex = 0;
@@ -557,7 +562,7 @@
     if (!doc.p.fileName) doc.p.fileName = baseName(doc) + '.gtt';
     download(new Blob([GTT.io.encodeBytes(text)], { type: 'application/octet-stream' }), baseName(doc) + '.gtt');
     doc.dirty = false; renderTabs();
-    toast('Saved ' + baseName(doc) + '.gtt in GTT 1.17 format.');
+    toast(t('app.saved', { file: baseName(doc) + '.gtt' }));
   }
 
   function savePng() {
@@ -577,7 +582,7 @@
       extra.className = 'print-only';
       $('viewer').appendChild(extra);
     }
-    extra.innerHTML = '<h2>' + esc(doc.p.name) + '</h2>' + threadingPanel(doc) + '<h3>Turning sequence</h3>' + turningPanel(doc);
+    extra.innerHTML = '<h2>' + esc(doc.p.name) + '</h2>' + threadingPanel(doc) + '<h3>' + t('turning.title') + '</h3>' + turningPanel(doc);
     $('side').hidden = true;
     state.printing = true;
     redraw();
@@ -759,8 +764,8 @@
       if (e.dataTransfer && e.dataTransfer.files.length) openFiles(e.dataTransfer.files);
     });
 
-    var t = null;
-    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (!activeDoc()) drawWelcome(); }, 150); });
+    var resizeTimer = null;
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (!activeDoc()) drawWelcome(); }, 150); });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { refresh(); });
     window.addEventListener('beforeprint', beforePrint);
     window.addEventListener('afterprint', afterPrint);
@@ -771,22 +776,22 @@
 
   var PROF_KEY = 'gttweb.profiles.v1';
   function loadProfiles() { try { return JSON.parse(localStorage.getItem(PROF_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function saveProfiles(o) { try { localStorage.setItem(PROF_KEY, JSON.stringify(o)); } catch (e) { toast('Profiles cannot be saved in this browser.', true); } }
+  function saveProfiles(o) { try { localStorage.setItem(PROF_KEY, JSON.stringify(o)); } catch (e) { toast(t('profiles.cannotSave'), true); } }
   function profileFields(v) {
     return JSON.parse(JSON.stringify({ mode: v.mode, reverse: v.reverse, orient: v.orient, zoom: v.zoom, ratios: v.ratios, flags: v.flags, turnDirStyle: v.turnDirStyle, twillBoxes: v.twillBoxes, highlight: v.highlight }));
   }
   function renderProfiles() {
     var list = $('prof-list'), all = loadProfiles(), names = Object.keys(all).sort();
-    list.innerHTML = names.length ? names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') : '<option value="">No profiles yet</option>';
+    list.innerHTML = names.length ? names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') : '<option value="">' + t('profiles.none') + '</option>';
     $('prof-apply').disabled = $('prof-del').disabled = !names.length;
   }
   function bindProfiles() {
     renderProfiles();
     $('prof-save').addEventListener('click', function () {
       var n = $('prof-name').value.trim();
-      if (!n) { toast('Give the profile a name first.'); return; }
+      if (!n) { toast(t('profiles.needsName')); return; }
       var all = loadProfiles(); all[n] = profileFields(state.view); saveProfiles(all);
-      $('prof-name').value = ''; renderProfiles(); toast('Saved the display profile "' + n + '".');
+      $('prof-name').value = ''; renderProfiles(); toast(t('profiles.saved', { name: n }));
     });
     $('prof-apply').addEventListener('click', function () {
       var pr = loadProfiles()[$('prof-list').value]; if (!pr) return;
@@ -838,9 +843,26 @@
     refresh();
   }
 
+  /* ---------- language ---------- */
+
+  function setLanguage(code) {
+    GTT.i18n.useLanguage(code);
+    renderProfiles();
+    refresh();
+  }
+  // The menu lists every language in js/lang/ and stays hidden while there is only one.
+  function bindLanguage() {
+    var menu = $('language'), codes = Object.keys(GTT.languages);
+    codes.forEach(function (code) { menu.add(new Option(GTT.languages[code]['language.name'], code)); });
+    menu.hidden = codes.length < 2;
+    menu.value = GTT.i18n.preferredLanguage();
+    menu.addEventListener('change', function () { GTT.i18n.rememberLanguage(menu.value); setLanguage(menu.value); });
+  }
+
   bind();
   bindProfiles();
-  refresh();
+  bindLanguage();
+  setLanguage($('language').value);
 
   // Hooks for the editor, automated tests and the browser console.
   GTT.app = {
